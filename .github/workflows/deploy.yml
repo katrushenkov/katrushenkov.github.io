@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Pinned to the version used locally. Bump deliberately.
-      HUGO_VERSION: 0.167.0
+      HUGO_VERSION: 0.171.0
       # The theme's SCSS is compiled with Dart Sass (see layouts/partials/head.html).
       # Stay on 1.x: the theme relies on @import, which Dart Sass 3.0 removes.
       DART_SASS_VERSION: 1.105.1

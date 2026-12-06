@@ -60,9 +60,10 @@ hugo server                       # проверить, что всё выгля
 git add themes/hello-friend-ng && git commit -m "Update theme"
 ```
 
-`layouts/partials/head.html` — копия партиала темы, отличающаяся одной строкой
-(`"transpiler" "dartsass"` вместо `"libsass"`). При обновлении темы сверьте его
-с оригиналом:
+`layouts/partials/head.html` — копия партиала темы, отличающаяся только сборкой
+CSS: `"transpiler" "dartsass"` вместо `"libsass"`, а source map и `minify`
+зависят от окружения (карта — только под `hugo server`, минификация — только
+в проде). При обновлении темы сверьте его с оригиналом:
 
 ```bash
 diff themes/hello-friend-ng/layouts/partials/head.html layouts/partials/head.html

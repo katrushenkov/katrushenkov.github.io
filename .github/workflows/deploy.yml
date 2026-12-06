@@ -3,6 +3,9 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: [main]
+  # Build-only check for PRs (dependabot bumps of the theme and actions included):
+  # a broken update shows up as a red cross on the PR instead of a failed deploy.
+  pull_request:
   # Lets you re-deploy by hand from the Actions tab without pushing.
   workflow_dispatch:
 
@@ -11,10 +14,11 @@ permissions:
   pages: write
   id-token: write
 
-# Let a running deploy finish rather than cancelling it half-way.
+# Deploys share one group and are never cancelled half-way.
+# PR builds get a group per PR, and a new push to the PR cancels the stale build.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -51,7 +55,9 @@ jobs:
           # Full history, so .Lastmod and enableGitInfo work if you turn them on.
           fetch-depth: 0
 
+      # PR builds skip the Pages-specific steps: they only check that the site builds.
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         id: pages
         uses: actions/configure-pages@v6
 
@@ -59,14 +65,19 @@ jobs:
         env:
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
-        run: hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        # On PRs BASE_URL is empty and Hugo uses baseURL from config.toml.
+        run: hugo --minify ${BASE_URL:+--baseURL "$BASE_URL/"}
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./public
 
   deploy:
+    # Only main (push or manual run) is ever published.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: build
     environment:

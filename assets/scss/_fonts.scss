@@ -1,0 +1,4 @@
+// Overrides themes/hello-friend-ng/assets/scss/_fonts.scss.
+// Intentionally empty: the theme's Inter @font-face rules are dropped, because
+// the site uses IBM Plex (static/css/fonts.css) and the Inter files are not
+// published (see the [module] section in config.toml).

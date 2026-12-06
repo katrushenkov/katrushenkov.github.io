@@ -68,6 +68,12 @@ git add themes/hello-friend-ng && git commit -m "Update theme"
 diff themes/hello-friend-ng/layouts/partials/head.html layouts/partials/head.html
 ```
 
+Из темы на сайт не попадают неиспользуемые файлы: флаги языкового меню и
+шрифт Inter (`[module]` в конце `config.toml`), а их CSS отключают пустые
+`assets/scss/_flag-icons.scss` и `assets/scss/_fonts.scss`. Если в новой
+версии темы появится папка, которой нет в этом списке маунтов, её нужно туда
+добавить, иначе Hugo её не увидит.
+
 ## Шрифты
 
 IBM Plex (Serif — текст статей, Sans — заголовки, даты и меню, Mono — код),

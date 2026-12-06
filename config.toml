@@ -1,7 +1,7 @@
 baseURL = "https://katrushenkov.github.io"
 title   = "Personal blog"
 locale  = "en-us"
-theme   = "hello-friend-ng"
+# The theme is imported in the [module] section at the end of this file.
 
 copyright = "This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License." # This message is only used by the RSS template.
 
@@ -361,3 +361,39 @@ disableHugoGeneratorInject = false
 #    parent     = "30-topics"
 #    name       = "Series"
 #    url        = "/series/"
+
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+# Theme mounts
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+# Don't publish theme static files the site doesn't use:
+#   flags/       — 534 SVG flags (~6 MB) for the language switcher; the site is
+#                  single-language. Flag CSS is dropped by assets/scss/_flag-icons.scss.
+#   fonts/       — the theme's Inter font (~2 MB); the site uses IBM Plex
+#                  (static/fonts/ibm-plex). @font-face rules are dropped by
+#                  assets/scss/_fonts.scss.
+#   css/flag-icons.min.css — standalone copy of the flag CSS, never linked.
+#
+# Declaring any mount for an import replaces ALL of its default mounts, so the
+# theme's other folders are listed explicitly below.
+[module]
+  [[module.imports]]
+    path = "hello-friend-ng"
+    [[module.imports.mounts]]
+      source = "archetypes"
+      target = "archetypes"
+    [[module.imports.mounts]]
+      source = "assets"
+      target = "assets"
+    [[module.imports.mounts]]
+      source = "data"
+      target = "data"
+    [[module.imports.mounts]]
+      source = "i18n"
+      target = "i18n"
+    [[module.imports.mounts]]
+      source = "layouts"
+      target = "layouts"
+    [[module.imports.mounts]]
+      source = "static"
+      target = "static"
+      files  = ["! flags/**", "! fonts/**", "! css/flag-icons.min.css"]

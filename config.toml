@@ -75,6 +75,11 @@ disableHugoGeneratorInject = false
     # Content headings should start at "##" — "#" is already rendered as the post title.
     startLevel = 2
     endLevel   = 4
+  [markup.goldmark.parser]
+    # Standalone Markdown images become block-level, so the image render
+    # hook (layouts/_default/_markup/render-image.html) can wrap them in
+    # <figure> instead of a <p>.
+    wrapStandAloneImageWithinParagraph = false
 
 # Powers "Related posts". Hugo scores pages by shared tags/series/date;
 # rendered by layouts/partials/related.html.
@@ -154,7 +159,9 @@ disableHugoGeneratorInject = false
   # Integrate Javascript files or stylesheets by adding the url to the external assets or by
   # linking local files with their path relative to the static folder, e.g. "css/styles.css"
   #
-  customCSS = ["/css/fonts.css"]
+  # assets/css/fonts.css is NOT listed here: it goes through Hugo's asset
+  # pipeline (minify + fingerprint) in layouts/partials/head.html.
+  customCSS = []
   customJS  = []
 
   # Toggle this option need to rebuild SCSS, requires extended version of Hugo
@@ -189,12 +196,18 @@ disableHugoGeneratorInject = false
 #      "Made with &#10084; by <a href=\"https://github.com/katrushenkov\">Sergey Katrushenkov</a>"
 #    ]
 
-  # Colors for favicons
+  # Colors for favicons. The theme's favicons.html reads
+  # .Site.Params.favicon.mask / .msapplication directly (no ".color"
+  # level — nesting it there made both render empty). The icon files
+  # themselves live in static/ (favicon.ico, favicon-16/32x32.png,
+  # apple-touch-icon.png, android-chrome-*.png, safari-pinned-tab.svg,
+  # site.webmanifest); the theme ships none. #252627 matches og.png
+  # and params.themeColor above.
   #
-  [params.favicon.color]
-    mask = "#1b1c1d"
-    msapplication = "#1b1c1d"
-    theme = "#1b1c1d"
+  [params.favicon]
+    mask = "#252627"
+    msapplication = "#252627"
+    theme = "#252627"
 
   [params.logo]
     logoMark     = ">"

@@ -1,5 +1,7 @@
 # Build output — produced by CI, never committed.
 public/
+# Second build with --baseURL "/" used by the Lychee link check in CI.
+public-linkcheck/
 
 # Hugo's asset cache. Regenerated on every build; CI installs hugo-extended,
 # so there is no reason to track it.

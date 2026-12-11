@@ -1,0 +1,10 @@
+{{- /*
+  Overrides themes/hello-friend-ng/layouts/partials/social-icons.html.
+  Only change vs the theme: each icon link gets an aria-label (the
+  theme relied on the title attribute alone), and the decorative SVG
+  inside is wrapped in aria-hidden="true" so screen readers announce
+  the link label, not the icon. Re-diff when updating the theme.
+*/ -}}
+{{ range . -}}
+    &nbsp; <a href="{{ .url }}" {{if eq .nonewpage 0}} target="_blank" {{end}} rel="me noopener {{ .rel }}" title="{{ .name | humanize }}" aria-label="{{ .name | humanize }}"><span aria-hidden="true">{{ partial "svg.html" . }}</span></a> &nbsp;
+{{- end -}}

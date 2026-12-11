@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Proposes updates for the Hugo and Dart Sass versions pinned in .github/workflows/deploy.yml (Dependabot covers GitHub Actions and the theme submodule, but cannot see env vars)."
+  ],
+  "enabledManagers": ["custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update HUGO_VERSION pinned in the deploy workflow",
+      "managerFilePatterns": ["/^\\.github/workflows/deploy\\.yml$/"],
+      "matchStrings": ["HUGO_VERSION:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "gohugoio/hugo",
+      "packageNameTemplate": "gohugoio/hugo",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update DART_SASS_VERSION pinned in the deploy workflow",
+      "managerFilePatterns": ["/^\\.github/workflows/deploy\\.yml$/"],
+      "matchStrings": ["DART_SASS_VERSION:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "sass/dart-sass",
+      "packageNameTemplate": "sass/dart-sass",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Stay on Dart Sass 1.x: the theme's SCSS relies on @import, which Dart Sass 3.0 removes (see deploy.yml). Major bumps need a deliberate theme/SCSS migration, not a routine PR.",
+      "matchDatasources": ["github-releases"],
+      "matchDepNames": ["sass/dart-sass"],
+      "allowedVersions": "<2.0.0"
+    }
+  ]
+}

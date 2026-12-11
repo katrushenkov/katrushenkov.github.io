@@ -1,0 +1,8 @@
+# LinkedIn answers crawlers with HTTP 999; the profile URL is alive in a browser.
+https://www\.linkedin\.com/in/katrushenkov/
+
+# Dead outbound references in the legacy demo post
+# content/posts/migrate-from-jekyll.md (from Hugo's own sample corpus).
+# Remove these entries together with the post when the demo content goes.
+blindgaenger\.net/generate_github_pages_in_a_submodule\.html
+github\.com/alexandre-normand/alexandre-normand/(blob|compare)/

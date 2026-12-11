@@ -44,11 +44,30 @@ hugo new content blog/YYYYMMDD-slug.md    # раздел Blog
 Шаблоны front matter лежат в `archetypes/`. URL поста повторяет путь файла:
 `content/posts/linux/20210320-post.md` → `/posts/linux/20210320-post/`.
 
+Картинки в Markdown обрабатывает render-image hook
+(`layouts/_default/_markup/render-image.html`). Рекомендуемый способ —
+page bundle: пост как `index.md` рядом с файлами картинок, ссылка по имени
+файла (`![alt](photo.jpg "подпись")`). JPEG/PNG/WebP из бандла или из
+`assets/` получают responsive-варианты WebP (480/800/1200w), атрибуты
+`width`/`height` и lazy loading; SVG и GIF не перекодируются, внешние URL
+и файлы из `static/` проходят как есть. Отдельно стоящая картинка с
+title оформляется в `<figure>`, title становится подписью.
+
 ## Деплой
 
 Пуш в `main` запускает GitHub Actions (`.github/workflows/deploy.yml`):
 сборка `hugo --minify` и публикация в GitHub Pages. Ручной перезапуск —
 вкладка Actions → «Deploy Hugo site to Pages» → Run workflow.
+
+В PR workflow дополнительно проверяет собранный сайт линкером ссылок
+Lychee (вторая сборка с `--baseURL /` в `public-linkcheck/`, чтобы ссылки
+резолвились локально, а не по уже опубликованному проде). Исключения для
+URL, недоступных краулерам, — в `.lycheeignore`.
+
+Версии Hugo и Dart Sass, закреплённые env-переменными в workflow,
+предлагает обновить Renovate (`renovate.json`, regex-менеджер; Dart Sass
+ограничен веткой 1.x, потому что тема опирается на `@import`). GitHub Actions
+и сабмодуль темы по-прежнему ведёт Dependabot.
 
 `public/` и `resources/_gen/` — результат сборки, в git не хранятся.
 
@@ -60,10 +79,14 @@ hugo server                       # проверить, что всё выгля
 git add themes/hello-friend-ng && git commit -m "Update theme"
 ```
 
-`layouts/partials/head.html` — копия партиала темы, отличающаяся только сборкой
-CSS: `"transpiler" "dartsass"` вместо `"libsass"`, а source map и `minify`
-зависят от окружения (карта — только под `hugo server`, минификация — только
-в проде). При обновлении темы сверьте его с оригиналом:
+`layouts/partials/head.html` — копия партиала темы с локальными фиксами
+(список изменений — в комментарии в начале файла; ключевое — Dart Sass
+вместо LibSass, шрифты через asset pipeline, source map и отмена `minify`
+только под `hugo server`). Также переопределены
+`layouts/partials/header.html`, `menu.html`, `social-icons.html`,
+`theme-toggle-icon.html` и `assets/js/menu.js` (aria-разметка шапки;
+у каждого файла в начале комментария, что именно изменено относительно
+темы). При обновлении темы сверьте их с оригиналами:
 
 ```bash
 diff themes/hello-friend-ng/layouts/partials/head.html layouts/partials/head.html
@@ -79,6 +102,14 @@ diff themes/hello-friend-ng/layouts/partials/head.html layouts/partials/head.htm
 
 IBM Plex (Serif — текст статей, Sans — заголовки, даты и меню, Mono — код),
 лицензия SIL OFL. Файлы лежат в `static/fonts/ibm-plex/` (только кириллица и
-латиница), правила — в `static/css/fonts.css`, подключённом через
-`params.customCSS` в `config.toml`. Он загружается после CSS темы и
-перекрывает её шрифты, поэтому тему править не нужно.
+латиница), правила — в `assets/css/fonts.css`: файл проходит через Hugo
+asset pipeline (minify + fingerprint) в `layouts/partials/head.html` и
+печатается в `/css/fonts.min.<hash>.css`, откуда относительные
+`../fonts/...` URL резолвятся в файлы шрифтов. Он загружается после CSS темы
+и перекрывает её шрифты, поэтому тему править не нужно.
+
+Фавиконки (тема их не поставляет) лежат в `static/`: `favicon.ico`,
+`favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`,
+`android-chrome-192x192.png`, `android-chrome-512x512.png`,
+`safari-pinned-tab.svg`, `site.webmanifest`. Цвета — `[params.favicon]`
+в `config.toml` (`#252627`, как фон `og.png`).

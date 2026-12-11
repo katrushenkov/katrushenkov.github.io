@@ -1,0 +1,29 @@
+{{- /*
+  Overrides themes/hello-friend-ng/layouts/partials/header.html.
+  Only change vs the theme: the mobile-menu trigger and the theme
+  toggle are real <button>s (were clickable <span>s) with aria-labels;
+  the trigger also gets aria-expanded/aria-controls, kept in sync by
+  assets/js/menu.js. Button appearance is reset in assets/css/fonts.css.
+  Re-diff against the theme copy when updating the theme.
+*/ -}}
+<header class="header">
+    <span class="header__inner">
+        {{ partial "logo.html" . }}
+
+        <span class="header__right">
+            {{- if len .Site.Menus }}
+                {{ partial "menu.html" . }}
+                <button type="button" class="menu-trigger" aria-label="Toggle menu" aria-controls="site-menu" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                    </svg>
+                </button>
+            {{- end }}
+
+            {{- if .Site.Params.EnableThemeToggle }}
+                <button type="button" class="theme-toggle not-selectable" aria-label="Toggle color theme">{{ partial "theme-toggle-icon.html" . }}</button>
+            {{- end}}
+        </span>
+    </span>
+</header>

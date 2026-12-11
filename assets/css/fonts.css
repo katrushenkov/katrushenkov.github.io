@@ -1,5 +1,9 @@
 /*
- * IBM Plex for the site — loaded after the theme CSS via params.customCSS.
+ * IBM Plex for the site — loaded after the theme CSS through Hugo's asset
+ * pipeline in layouts/partials/head.html (minify + fingerprint), so this
+ * file lives in assets/, not static/. The @font-face URLs below are
+ * relative: the fingerprinted CSS is published under /css/, hence
+ * ../fonts/... resolves to the font files in static/fonts/ibm-plex/.
  *   Serif — article text
  *   Sans  — titles, headings, dates, navigation
  *   Mono  — code
@@ -45,6 +49,20 @@ code[class*="language-"],
 pre[class*="language-"],
 .logo {
   font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Header buttons (layouts/partials/header.html overrides the theme's
+   clickable <span>s with real <button>s for aria/keyboard support).
+   This file is loaded after the theme CSS, so these resets win over
+   the browser's default button chrome and restore the span look. */
+.menu-trigger,
+.theme-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 /* ibm-plex-serif-cyrillic-400-normal */

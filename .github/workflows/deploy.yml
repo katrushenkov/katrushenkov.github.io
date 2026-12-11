@@ -69,6 +69,26 @@ jobs:
         # On PRs BASE_URL is empty and Hugo uses baseURL from config.toml.
         run: hugo --minify ${BASE_URL:+--baseURL "$BASE_URL/"}
 
+      # Lychee checks the second, link-check-only build below, which uses
+      # --baseURL "/" so path-absolute links resolve against the local
+      # files (--root-dir) instead of production — where pages added by
+      # this PR do not exist yet and would 404 spuriously.
+      - name: Build for link check
+        if: github.event_name == 'pull_request'
+        env:
+          HUGO_ENVIRONMENT: production
+          HUGO_ENV: production
+        run: hugo --minify --baseURL "/" --destination ./public-linkcheck
+
+      # Pinned like the other actions; .lycheeignore (repo root) lists the
+      # few URLs that are alive in a browser but unreachable for crawlers.
+      - name: Check links with Lychee
+        if: github.event_name == 'pull_request'
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          fail: true
+          args: --no-progress --root-dir ${{ github.workspace }}/public-linkcheck ./public-linkcheck
+
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

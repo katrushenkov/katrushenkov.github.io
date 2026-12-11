@@ -1,0 +1,72 @@
+{{- /*
+  Image render hook (Markdown `![alt](src "title")`).
+
+  Resolution order:
+  1. Page bundle resource (.Page.Resources) — put the image next to the
+     post's index.md and reference it by file name.
+  2. Global resource (assets/) — reference by path, e.g. /images/foo.jpg.
+  3. Anything else (external URLs, static/ files) passes through as-is.
+
+  Raster images (jpeg/png/webp) found via 1–2 get responsive WebP
+  variants (480/800/1200w, only widths below the original) plus
+  width/height attributes (no layout shift) and lazy loading. SVG and
+  GIF are never re-encoded (vector / animation would be lost).
+  Standalone images (block context, see
+  markup.goldmark.parser.wrapStandAloneImageWithinParagraph in
+  config.toml) render as <figure>, with the Markdown title as the
+  caption; inline images keep the title attribute instead.
+*/ -}}
+{{- $src := .Destination | safeURL -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- $srcset := "" -}}
+{{- $scheme := lower (urls.Parse .Destination).Scheme -}}
+{{- if and $scheme (not (in (slice "http" "https" "data") $scheme)) -}}
+  {{- /* Mirror Hugo's embedded hook: refuse javascript:/vbscript:/file: etc. */ -}}
+  {{- $src = "#ZgotmplZ" -}}
+{{- else if not $scheme -}}
+  {{- $res := .Page.Resources.GetMatch .Destination -}}
+  {{- if not $res }}{{ $res = resources.Get (strings.TrimPrefix "/" .Destination) }}{{ end -}}
+  {{- with $res -}}
+    {{- $imgRes := . -}}
+    {{- $src = .RelPermalink -}}
+    {{- if eq .MediaType.MainType "image" -}}
+      {{- /* SVG (no meta) errors on .Width — guard with reflect check. */ -}}
+      {{- if reflect.IsImageResourceWithMeta . -}}
+        {{- $width = .Width -}}
+        {{- $height = .Height -}}
+      {{- end -}}
+      {{- if in (slice "jpeg" "png" "webp") .MediaType.SubType -}}
+        {{- $parts := slice -}}
+        {{- $fallback := .RelPermalink -}}
+        {{- range $w := slice 480 800 1200 -}}
+          {{- if lt $w $imgRes.Width -}}
+            {{- $proc := $imgRes.Resize (printf "%dx webp q82" $w) -}}
+            {{- $parts = $parts | append (printf "%s %dw" $proc.RelPermalink $w) -}}
+            {{- $fallback = $proc.RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if $parts -}}
+          {{- $srcset = delimit $parts ", " -}}
+          {{- $src = $fallback -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $img := printf `<img src="%s"` $src -}}
+{{- with $srcset }}{{ $img = printf `%s srcset="%s" sizes="(max-width: 760px) 100vw, 760px"` $img . }}{{ end -}}
+{{- if gt $width 0 }}{{ $img = printf `%s width="%d" height="%d"` $img $width $height }}{{ end -}}
+{{- $img = printf `%s alt="%s" loading="lazy" decoding="async"` $img .PlainText -}}
+{{- if .IsBlock -}}
+{{- $img = printf "%s>" $img -}}
+<figure>
+  {{- $img | safeHTML -}}
+  {{- with .Title }}<figcaption>{{ . }}</figcaption>{{ end -}}
+</figure>
+{{- else -}}
+  {{- with .Title }}{{ $img = printf `%s title="%s"` $img . }}{{ end -}}
+  {{- $img = printf "%s>" $img -}}
+  {{- $img | safeHTML -}}
+{{- end -}}
+{{- /* chomp trailing newline */ -}}

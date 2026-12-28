@@ -1,0 +1,13 @@
+.tags-page .post-item {
+  border-bottom: 0;
+}
+
+.tags-page .post-item-inner {
+  border-radius: 0.35rem;
+  transition: background-color 150ms ease;
+}
+
+.tags-page .post-item-inner:hover,
+.tags-page .post-item-inner:focus-visible {
+  background-color: rgba(127, 127, 127, 0.14);
+}

@@ -12,9 +12,6 @@
   * Description: params.description, else a whitespace-collapsed summary
     truncated to 160 chars (falling back to the raw summary produced
     480+ char attributes).
-  * assets/css/fonts.css through the pipeline (minify + fingerprint)
-    instead of a raw file from static/ via params.customCSS; the two
-    latin fonts used above the fold are preloaded.
   * <title> has no "subtitle" suffix: the theme reads Params.Subtitle,
     but the site sets homeSubtitle, so it never rendered.
   * _internal/schema.html only on regular pages (.IsPage): on the home
@@ -79,15 +76,6 @@
 {{ with $css | fingerprint }}
   <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
 {{ end }}
-{{ with resources.Get "css/fonts.css" | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
-{{ end }}
-<!-- Fonts used above the fold (body serif 400, headings sans 600).
-     Latin subsets only: current content is English; cyrillic subsets
-     still load via unicode-range with font-display: swap. -->
-<link rel="preload" href="{{ "fonts/ibm-plex/ibm-plex-serif-latin-400-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ "fonts/ibm-plex/ibm-plex-sans-latin-600-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-
 {{ range $val := $.Site.Params.customCSS }}
     {{ if gt (len $val) 0 }}
         <link rel="stylesheet" type="text/css" href="{{ $val }}">

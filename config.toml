@@ -159,8 +159,6 @@ disableHugoGeneratorInject = false
   # Integrate Javascript files or stylesheets by adding the url to the external assets or by
   # linking local files with their path relative to the static folder, e.g. "css/styles.css"
   #
-  # assets/css/fonts.css is NOT listed here: it goes through Hugo's asset
-  # pipeline (minify + fingerprint) in layouts/partials/head.html.
   customCSS = ["/css/lists.css", "/css/site-overrides.css"]
   customJS  = []
 
@@ -381,9 +379,7 @@ disableHugoGeneratorInject = false
 # Don't publish theme static files the site doesn't use:
 #   flags/       — 534 SVG flags (~6 MB) for the language switcher; the site is
 #                  single-language. Flag CSS is dropped by assets/scss/_flag-icons.scss.
-#   fonts/       — the theme's Inter font (~2 MB); the site uses IBM Plex
-#                  (static/fonts/ibm-plex). @font-face rules are dropped by
-#                  assets/scss/_fonts.scss.
+#   fonts/       — retained because the theme's default Inter font is used.
 #   css/flag-icons.min.css — standalone copy of the flag CSS, never linked.
 #
 # Declaring any mount for an import replaces ALL of its default mounts, so the
@@ -409,4 +405,4 @@ disableHugoGeneratorInject = false
     [[module.imports.mounts]]
       source = "static"
       target = "static"
-      files  = ["! flags/**", "! fonts/**", "! css/flag-icons.min.css"]
+      files  = ["! flags/**", "! css/flag-icons.min.css"]

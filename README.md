@@ -92,24 +92,11 @@ git add themes/hello-friend-ng && git commit -m "Update theme"
 diff themes/hello-friend-ng/layouts/partials/head.html layouts/partials/head.html
 ```
 
-Из темы на сайт не попадают неиспользуемые файлы: флаги языкового меню и
-шрифт Inter (`[module]` в конце `config.toml`), а их CSS отключают пустые
-`assets/scss/_flag-icons.scss` и `assets/scss/_fonts.scss`. Если в новой
-версии темы появится папка, которой нет в этом списке маунтов, её нужно туда
-добавить, иначе Hugo её не увидит.
+Из темы на сайт не попадают неиспользуемые файлы — флаги языкового меню.
+Шрифт Inter подключается из темы по умолчанию. Если в новой версии темы
+появится папка, которой нет в этом списке маунтов, её нужно туда добавить,
+иначе Hugo её не увидит.
 
 ## Шрифты
 
-IBM Plex (Serif — текст статей, Sans — заголовки, даты и меню, Mono — код),
-лицензия SIL OFL. Файлы лежат в `static/fonts/ibm-plex/` (только кириллица и
-латиница), правила — в `assets/css/fonts.css`: файл проходит через Hugo
-asset pipeline (minify + fingerprint) в `layouts/partials/head.html` и
-печатается в `/css/fonts.min.<hash>.css`, откуда относительные
-`../fonts/...` URL резолвятся в файлы шрифтов. Он загружается после CSS темы
-и перекрывает её шрифты, поэтому тему править не нужно.
-
-Фавиконки (тема их не поставляет) лежат в `static/`: `favicon.ico`,
-`favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`,
-`android-chrome-192x192.png`, `android-chrome-512x512.png`,
-`safari-pinned-tab.svg`, `site.webmanifest`. Цвета — `[params.favicon]`
-в `config.toml` (`#252627`, как фон `og.png`).
+Сайт использует стандартный шрифт темы Inter, включая кириллические начертания. Кодовые блоки используют моноширинный шрифт из стандартного стека темы.

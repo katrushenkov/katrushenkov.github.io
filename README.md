@@ -1,102 +1,112 @@
 # katrushenkov.github.io
 
-Личный блог на [Hugo](https://gohugo.io) с темой
-[hello-friend-ng](https://github.com/rhazdon/hugo-theme-hello-friend-ng)
-(подключена git-сабмодулем в `themes/hello-friend-ng`).
+Personal blog built with [Hugo](https://gohugo.io) and the
+[hello-friend-ai](https://github.com/mehdilaruelle/hugo-theme-hello-friend-ai)
+theme. The theme is tracked as a Git submodule at `themes/hello-friend-ng` to
+preserve the existing site paths.
 
-Сайт: <https://katrushenkov.github.io/>
+Website: <https://katrushenkov.github.io/>
 
-## Начало работы
+## Requirements
+
+- Hugo Extended `0.171.0`
+- Dart Sass `1.105.1`
+
+The CI workflow pins both versions in `.github/workflows/deploy.yml`. Install
+the matching Hugo Extended binary and make the Dart Sass executable available
+on `PATH`.
+
+## Getting started
 
 ```bash
 git clone --recurse-submodules git@github.com:katrushenkov/katrushenkov.github.io.git
 cd katrushenkov.github.io
 ```
 
-Если репозиторий уже склонирован без `--recurse-submodules`:
+For an existing checkout, initialize the theme submodule with:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-Нужен **Hugo extended** той же версии, что в CI — см. `HUGO_VERSION`
-в `.github/workflows/deploy.yml`.
-
-Стили темы компилируются **Dart Sass** — исполняемый файл `sass` должен быть
-в `PATH` (версия — `DART_SASS_VERSION` в том же workflow). Например, на Arch:
-`pacman -S dart-sass`, или скачать архив с
-[релизов](https://github.com/sass/dart-sass/releases) и добавить в `PATH`.
-
-## Локальный просмотр
+## Local development
 
 ```bash
-hugo server        # http://localhost:1313, черновики скрыты
-hugo server -D     # вместе с черновиками (draft: true)
+hugo server       # http://localhost:1313, drafts hidden
+hugo server -D    # include draft pages
 ```
 
-## Новый пост
+## Creating a post
 
 ```bash
-hugo new content posts/YYYYMMDD-slug.md   # раздел Posts
-hugo new content blog/YYYYMMDD-slug.md    # раздел Blog
+hugo new content posts/YYYYMMDD-slug.md
+hugo new content blog/YYYYMMDD-slug.md
 ```
 
-Шаблоны front matter лежат в `archetypes/`. URL поста повторяет путь файла:
-`content/posts/linux/20210320-post.md` → `/posts/linux/20210320-post/`.
+Front matter templates live in `archetypes/`. A post URL follows its content
+path. For example, `content/posts/linux/20210320-post.md` becomes
+`/posts/linux/20210320-post/`.
 
-Картинки в Markdown обрабатывает render-image hook
-(`layouts/_default/_markup/render-image.html`). Рекомендуемый способ —
-page bundle: пост как `index.md` рядом с файлами картинок, ссылка по имени
-файла (`![alt](photo.jpg "подпись")`). JPEG/PNG/WebP из бандла или из
-`assets/` получают responsive-варианты WebP (480/800/1200w), атрибуты
-`width`/`height` и lazy loading; SVG и GIF не перекодируются, внешние URL
-и файлы из `static/` проходят как есть. Отдельно стоящая картинка с
-title оформляется в `<figure>`, title становится подписью.
+Markdown images are processed by
+`layouts/_default/_markup/render-image.html`. Page bundles are recommended.
+Place an `index.md` beside the image files and reference them by filename.
+Images from bundles or `assets/` receive responsive WebP variants at 480, 800,
+and 1200 pixels, width and height attributes, and lazy loading. SVG, GIF,
+external URLs, and files from `static/` are passed through unchanged.
 
-## Деплой
+## Site customizations
 
-Пуш в `main` запускает GitHub Actions (`.github/workflows/deploy.yml`):
-сборка `hugo --minify` и публикация в GitHub Pages. Ручной перезапуск —
-вкладка Actions → «Deploy Hugo site to Pages» → Run workflow.
+- The Tags page lists terms alphabetically without grouping them by year.
+- Post lists use hover highlighting instead of dashed separators.
+- Related Posts uses Hugo's related-content scoring and displays one block per
+  article.
+- The site uses the theme's default Inter font, including Cyrillic subsets.
+- The theme's copy-code controls and language labels have small site-specific
+  accessibility and interaction fixes.
 
-В PR workflow дополнительно проверяет собранный сайт линкером ссылок
-Lychee (вторая сборка с `--baseURL /` в `public-linkcheck/`, чтобы ссылки
-резолвились локально, а не по уже опубликованному проде). Исключения для
-URL, недоступных краулерам, — в `.lycheeignore`.
+Local layout and CSS overrides live under `layouts/` and `static/css/`.
+`layouts/partials/head.html` keeps the site's metadata and asset pipeline
+customizations while using the fork's partial templates.
 
-Версии Hugo и Dart Sass, закреплённые env-переменными в workflow,
-предлагает обновить Renovate (`renovate.json`, regex-менеджер; Dart Sass
-ограничен веткой 1.x, потому что тема опирается на `@import`). GitHub Actions
-и сабмодуль темы по-прежнему ведёт Dependabot.
+## Deployment
 
-`public/` и `resources/_gen/` — результат сборки, в git не хранятся.
+Pushing to `main` starts GitHub Actions through
+`.github/workflows/deploy.yml`. The workflow builds the site with
+`hugo --minify` and publishes it to GitHub Pages.
 
-## Обновление темы
+To redeploy manually, open the **Actions** tab, select **Deploy Hugo site to
+Pages**, and choose **Run workflow**.
+
+Pull requests run an additional link-check build. Hugo writes that build to
+`public-linkcheck/`, and Lychee checks the generated files locally. URLs that
+are unavailable to crawlers are listed in `.lycheeignore`.
+
+Renovate proposes updates to the pinned Hugo and Dart Sass versions.
+Dependabot manages GitHub Actions and the theme submodule.
+
+`public/`, `public-linkcheck/`, and `resources/_gen/` are generated artifacts
+and are ignored by Git.
+
+## Updating the theme
 
 ```bash
 git submodule update --remote themes/hello-friend-ng
-hugo server                       # проверить, что всё выглядит как надо
-git add themes/hello-friend-ng && git commit -m "Update theme"
+hugo server
+git add themes/hello-friend-ng
+git commit -m "Update theme"
 ```
 
-`layouts/partials/head.html` — копия партиала темы с локальными фиксами
-(список изменений — в комментарии в начале файла; ключевое — Dart Sass
-вместо LibSass, шрифты через asset pipeline, source map и отмена `minify`
-только под `hugo server`). Также переопределены
-`layouts/partials/header.html`, `menu.html`, `social-icons.html`,
-`theme-toggle-icon.html` и `assets/js/menu.js` (aria-разметка шапки;
-у каждого файла в начале комментария, что именно изменено относительно
-темы). При обновлении темы сверьте их с оригиналами:
+After a theme update, compare the local overrides with the corresponding theme
+files. The most significant overrides are:
 
-```bash
-diff themes/hello-friend-ng/layouts/partials/head.html layouts/partials/head.html
-```
+- `layouts/partials/head.html`
+- `layouts/partials/header.html`
+- `layouts/partials/menu.html`
+- `layouts/partials/social-icons.html`
+- `layouts/partials/theme-toggle-icon.html`
+- `layouts/partials/pagination-single.html`
+- `layouts/partials/related.html`
 
-Из темы на сайт не попадают неиспользуемые файлы — флаги языкового меню.
-Шрифт Inter подключается из темы по умолчанию. Если в новой версии темы
-появится папка, которой нет в этом списке маунтов, её нужно туда добавить,
-иначе Hugo её не увидит.
-
-## Шрифты
-
-Сайт использует стандартный шрифт темы Inter, включая кириллические начертания. Кодовые блоки используют моноширинный шрифт из стандартного стека темы.
+The module mounts omit the theme's unused language flags and flag stylesheet.
+The theme's Inter font files remain mounted because they are the site's default
+font.

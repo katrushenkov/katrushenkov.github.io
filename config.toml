@@ -161,7 +161,7 @@ disableHugoGeneratorInject = false
   #
   # assets/css/fonts.css is NOT listed here: it goes through Hugo's asset
   # pipeline (minify + fingerprint) in layouts/partials/head.html.
-  customCSS = ["/css/lists.css?v=4", "/css/site-overrides.css"]
+  customCSS = ["/css/lists.css", "/css/site-overrides.css"]
   customJS  = []
 
   # Toggle this option need to rebuild SCSS, requires extended version of Hugo

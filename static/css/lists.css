@@ -1,15 +1,15 @@
-.tags-page .post-item {
+.post-item {
   border-bottom: 0;
   margin: 0 0.5rem;
 }
 
-.tags-page .post-item-inner {
+.post-item-inner {
   border-radius: 0.35rem;
   padding: 12px;
   transition: background-color 150ms ease;
 }
 
-.tags-page .post-item-inner:hover,
-.tags-page .post-item-inner:focus-visible {
+.post-item-inner:hover,
+.post-item-inner:focus-visible {
   background-color: rgba(127, 127, 127, 0.14);
 }

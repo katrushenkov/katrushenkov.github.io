@@ -13,3 +13,9 @@
 .posts .post-item-inner:focus-visible {
   background-color: rgba(127, 127, 127, 0.14);
 }
+
+.related-posts .post-item-inner {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}

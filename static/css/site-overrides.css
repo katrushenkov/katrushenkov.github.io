@@ -5,3 +5,7 @@
 pre > code[data-lang="fallback"]::before {
   display: none;
 }
+
+.code-block:focus-within:not(:hover) pre > code[data-lang]::before {
+  opacity: 0;
+}

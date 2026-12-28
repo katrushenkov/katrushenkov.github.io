@@ -97,9 +97,9 @@
 <!-- Icons (the image files live in static/ — the theme ships none) -->
 {{- partial "favicons.html" . }}
 
-{{ if .IsPage }}{{ template "_internal/schema.html" . }}{{ end }}
-{{ template "_internal/twitter_cards.html" . }}
-{{ template "_internal/opengraph.html" . }}
+{{ if .IsPage }}{{ partial "schema.html" . }}{{ end }}
+{{ partial "twitter_cards.html" . }}
+{{ partial "opengraph.html" . }}
 
 {{ range .Params.categories }}
     <meta property="article:section" content="{{ . }}" />

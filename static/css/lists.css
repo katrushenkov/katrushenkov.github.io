@@ -1,15 +1,15 @@
-.post-item {
+.posts .post-item {
   border-bottom: 0;
   margin: 0 0.5rem;
 }
 
-.post-item-inner {
+.posts .post-item-inner {
   border-radius: 0.35rem;
   padding: 12px;
   transition: background-color 150ms ease;
 }
 
-.post-item-inner:hover,
-.post-item-inner:focus-visible {
+.posts .post-item-inner:hover,
+.posts .post-item-inner:focus-visible {
   background-color: rgba(127, 127, 127, 0.14);
 }

@@ -1,7 +1,8 @@
 {{- /*
   Overrides themes/hello-friend-ng/layouts/partials/pagination-single.html.
 
-  Identical to the theme's version, plus a "Related posts" block at the end.
+  The site's pagination version keeps the existing navigation labels and
+  ordering while the theme supplies the Related posts block separately.
   Hooking in here keeps the override to ~30 lines; overriding the whole
   layouts/posts/single.html would mean keeping ~180 lines in sync with the theme.
 
@@ -38,5 +39,3 @@
         </div>
     </div>
 {{ end }}
-
-{{ partial "related.html" . }}

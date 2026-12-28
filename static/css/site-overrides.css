@@ -1,3 +1,7 @@
 .logo__cursor {
   display: none;
 }
+
+pre > code[data-lang="fallback"]::before {
+  display: none;
+}
